@@ -1,0 +1,15 @@
+
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic-settings
+python-dotenv
+pymupdf
+langchain
+langchain-core
+langchain-chroma
+langchain-huggingface
+langchain-google-genai
+langchain-text-splitters
+sentence-transformers
+chromadb
