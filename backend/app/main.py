@@ -7,11 +7,14 @@ from app.api.routes import document_routes, chat_routes
 from app.infrastructure.pdf_processor import PDFProcessor
 from app.infrastructure.chroma_store import ChromaVectorStore
 from app.infrastructure.gemini_provider import GeminiProvider
+from app.infrastructure.speech_to_text import SpeechToText
 
 from app.repositories.document_repository import DocumentRepository
 
 from app.services.document_service import DocumentService
 from app.services.chat_service import ChatService
+
+from app.infrastructure.text_to_speech import TextToSpeech
 
 
 app = FastAPI(
@@ -35,6 +38,9 @@ app.add_middleware(
 document_processor = PDFProcessor()
 vector_store = ChromaVectorStore()
 llm_provider = GeminiProvider()
+speech_to_text = SpeechToText()
+text_to_speech = TextToSpeech()
+
 
 # Initialize repository
 document_repository = DocumentRepository()
@@ -53,7 +59,8 @@ app.state.chat_service = ChatService(
     repository=document_repository
 )
 
-
+app.state.speech_to_text = speech_to_text
+app.state.text_to_speech = text_to_speech
 # Register API routes
 app.include_router(
     document_routes.router,

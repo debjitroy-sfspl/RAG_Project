@@ -1,9 +1,18 @@
+# Environment
+.env
 .venv/
 __pycache__/
-*.py[cod]
-.env
-backend/storage/uploads/*
-!backend/storage/uploads/.gitkeep
-backend/storage/documents.db
+*.pyc
+
+# Vector database
 chroma_db/
+
+# Generated audio files
+*.wav
+
+# Python test/cache
 .pytest_cache/
+.mypy_cache/
+
+# Streamlit
+.streamlit/secrets.toml

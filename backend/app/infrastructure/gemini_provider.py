@@ -34,6 +34,18 @@ class GeminiProvider(LLMProvider):
             5. If the answer is unavailable, clearly state that the
             uploaded documents do not contain enough information.
             6. Never invent facts or references.
+            7. Always write your answer in the same language as the Question
+            (English, Hindi, or Bengali). The context may be in a different
+            language, so translate the facts as needed. Keep filenames,
+            numbers, and proper nouns exactly as they appear in the context.
+            8. The Conversation History below holds the earlier messages of
+            this chat. If the Question is about the conversation itself, such
+            as "what was my previous question?", answer from the Conversation
+            History, quoting the user's earlier question accurately, for
+            example: "Your previous question was: ...". Do not use the
+            document context for such questions. Also use the history to
+            understand follow-up questions.
+
 
             Context:
             {context}
@@ -54,5 +66,5 @@ class GeminiProvider(LLMProvider):
     def generate_answer(self, question: str, context: str) -> str:
         return self.chain.invoke({
             "question": question,
-            "context": context
+            "context": context,
         })

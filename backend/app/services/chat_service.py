@@ -56,7 +56,7 @@ class ChatService:
 
         answer = self.llm_provider.generate_answer(
             question=question,
-            context=context
+            context=context,
         )
 
         return {
