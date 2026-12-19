@@ -6,7 +6,7 @@ import os
 import tempfile
 import time
 import traceback
-
+from fastapi import Form
 import websockets
 from fastapi import (
     APIRouter, HTTPException, Request, UploadFile, File, Response,
@@ -25,7 +25,8 @@ def ask_question(chat_request: ChatRequest, request: Request):
 
     try:
         return service.ask_question(
-            question=chat_request.question
+            question=chat_request.question,
+            thread_id=chat_request.thread_id
         )
 
     except ValueError as error:
@@ -43,7 +44,8 @@ def ask_question(chat_request: ChatRequest, request: Request):
 @router.post("/ask-audio", response_model=AudioChatResponse)
 async def ask_audio_question(
     request: Request,
-    audio: UploadFile = File(...)
+    audio: UploadFile = File(...),
+    thread_id: str = Form(...)
 ):
     stt_service = request.app.state.speech_to_text
     chat_service = request.app.state.chat_service
@@ -90,7 +92,8 @@ async def ask_audio_question(
 
         # Send recognized question to existing RAG service
         rag_response = chat_service.ask_question(
-            question=transcription
+            question=transcription,
+            thread_id=thread_id
         )
         total_processing_time = time.perf_counter() - total_start_time
 
@@ -99,7 +102,8 @@ async def ask_audio_question(
             "transcription_time": round(transcription_time, 2),
             "total_processing_time": round(total_processing_time, 2),
             "answer": rag_response["answer"],
-            "sources": rag_response["sources"]
+            "sources": rag_response["sources"],
+            "thread_id": rag_response["thread_id"]
         }
 
     except HTTPException:

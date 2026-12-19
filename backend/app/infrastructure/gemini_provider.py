@@ -24,7 +24,11 @@ class GeminiProvider(LLMProvider):
             """
             You are a helpful document question-answering assistant.
 
-            Answer using ONLY the information in the provided context.
+            Answer document-related questions using ONLY the information
+            in the provided context.
+
+            For questions about previous conversation messages, use
+            the Conversation History.
 
             Instructions:
             1. Search the supplied context carefully for relevant information.
@@ -38,13 +42,14 @@ class GeminiProvider(LLMProvider):
             (English, Hindi, or Bengali). The context may be in a different
             language, so translate the facts as needed. Keep filenames,
             numbers, and proper nouns exactly as they appear in the context.
-            8. The Conversation History below holds the earlier messages of
-            this chat. If the Question is about the conversation itself, such
-            as "what was my previous question?", answer from the Conversation
-            History, quoting the user's earlier question accurately, for
-            example: "Your previous question was: ...". Do not use the
-            document context for such questions. Also use the history to
-            understand follow-up questions.
+            
+            
+            Conversation History:
+            {history}
+
+            Use this history to understand follow-up questions and questions
+            about previous messages. If the user asks about the conversation
+            itself, answer from the history rather than inventing information.
 
 
             Context:
@@ -63,8 +68,9 @@ class GeminiProvider(LLMProvider):
             | StrOutputParser()
         )
 
-    def generate_answer(self, question: str, context: str) -> str:
+    def generate_answer(self, question: str, context: str, history: str = "") -> str:
         return self.chain.invoke({
             "question": question,
             "context": context,
+            "history": history
         })

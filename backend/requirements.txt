@@ -17,3 +17,5 @@ faster-whisper
 av>=11,<19
 jiwer
 sarvamai
+websockets>=14
+langgraph-checkpoint-sqlite

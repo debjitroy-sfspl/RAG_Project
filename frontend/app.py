@@ -1,9 +1,18 @@
+import os
 import requests
 import streamlit as st
 import streamlit.components.v1 as components
+import uuid
 
-API_BASE_URL = "http://127.0.0.1:8000/api/v1"
-STT_WS_URL = API_BASE_URL.replace("http", "ws", 1) + "/chat/stt-stream"
+API_BASE_URL = os.getenv(
+    "API_BASE_URL",
+    "http://127.0.0.1:8000/api/v1"
+)
+
+STT_WS_URL = os.getenv(
+    "STT_WS_URL",
+    API_BASE_URL.replace("http", "ws", 1) + "/chat/stt-stream"
+)
 
 st.set_page_config(
     page_title="Document Q&A Assistant",
@@ -19,6 +28,18 @@ if "messages" not in st.session_state:
 
 if "documents" not in st.session_state:
     st.session_state.documents = []
+
+if "thread_id" not in st.session_state:
+
+    existing_thread_id = st.query_params.get("thread_id")
+
+    if existing_thread_id:
+        st.session_state.thread_id = existing_thread_id
+
+    else:
+        st.session_state.thread_id = str(uuid.uuid4())
+
+        st.query_params["thread_id"] = st.session_state.thread_id
 
 
 # -------------------- API FUNCTIONS --------------------
@@ -74,7 +95,10 @@ def delete_document(document_id):
 def ask_question(question):
     response = requests.post(
         f"{API_BASE_URL}/chat/ask",
-        json={"question": question},
+        json={
+            "question": question,
+            "thread_id": st.session_state.thread_id
+        },
         timeout=180
     )
 
@@ -180,10 +204,14 @@ with st.sidebar:
 
     st.divider()
 
-    if st.session_state.messages and st.button(
-        "🗑️ Clear Chat", use_container_width=True
-    ):
+    if st.session_state.messages and st.button("🗑️ Clear Chat", use_container_width=True):
+
         st.session_state.messages = []
+
+        st.session_state.thread_id = str(uuid.uuid4())
+
+        st.query_params["thread_id"] = st.session_state.thread_id
+
         st.rerun()
 
 
